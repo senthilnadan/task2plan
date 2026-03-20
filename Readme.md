@@ -21,7 +21,7 @@
    }
 
 5. Output Definition:
-   `abstract_dstt` is abstract only (NOT executable, NOT validated). `meta` indicates whether the abstraction is usable, ambiguous, low confidence, or failed.
+   `abstract_dstt` is abstract only (NOT executable, NOT validated). `meta` indicates whether the abstraction is usable, ambiguous, low confidence, or failed. The service must always return a valid non-empty abstract DSTT unless an internal error prevents plan construction.
 
 6. Behavior:
    Use DSPy ProgramOfThought to generate structured reasoning → abstract DSTT JSON.
@@ -34,9 +34,15 @@
    - minimal transitions
    - strict JSON schema
    - abstract transitions only
+   - if missing context or constraints block planning, represent that need explicitly in the abstract DSTT
 
 9. Failure Handling:
-   Return empty or partial `abstract_dstt` with `meta.status="ambiguous"` or `"error"` as appropriate.
+   For ambiguity, return a non-empty `abstract_dstt` that includes:
+   - a `getOrAskContextAndConstraints` transition to obtain missing information
+   - a recursive `task2Plan` transition that re-invokes planning with the original task plus acquired context and constraints
+   - `meta.status="ambiguous"`
+
+   For internal failures, return `meta.status="error"` with valid JSON.
 
 10. Model Binding:
     Model selected via env/config (e.g., OPENAI_API_KEY, model name).
@@ -76,7 +82,7 @@
     Include model + prompt strategy version in `meta`.
 
 19. Integration Contract:
-    Caller MUST validate `abstract_dstt` before use and interpret `meta` before acting on the output.
+    Caller MUST validate `abstract_dstt` before use and interpret `meta` before acting on the output. If `meta.status="ambiguous"`, the caller should execute the clarification transitions, gather the required context and constraints, and call `task2plan` again recursively.
 
 20. Non-Responsibilities:
     No validation, execution, or correctness guarantees.
@@ -109,4 +115,4 @@
     Return HTTP 500 for internal errors; structured JSON error.
 
 30. Output Guarantee:
-    Always return valid JSON (even on failure).
+    Always return valid JSON (even on failure). Ambiguous results should still return a valid non-empty abstract DSTT.

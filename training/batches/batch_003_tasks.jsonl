@@ -1,0 +1,716 @@
+{
+    "id": "batch_003_task_01",
+    "domain": "coding_agent",
+    "task": "Check whether ripgrep is installed in the local shell environment.",
+    "context": {
+        "shell_environment": "local development shell",
+        "target_tool": "ripgrep"
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "inspectShellToolAvailability",
+                        "inputs": [
+                            "shell_environment",
+                            "target_tool"
+                        ],
+                        "input_type": {
+                            "shell_environment": "shell_runtime",
+                            "target_tool": "tool_name"
+                        },
+                        "outputs": [
+                            "tool_availability_status"
+                        ],
+                        "output_type": {
+                            "tool_availability_status": "tool_presence_result"
+                        },
+                        "complexityTime": "O(1)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer",
+                            "system_administrator"
+                        ],
+                        "resource_required": [
+                            "shell"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "tool_availability_status"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic tool lookup task."
+}
+{
+    "id": "batch_003_task_02",
+    "domain": "coding_agent",
+    "task": "Find the absolute path of the python3 executable in the current shell.",
+    "context": {
+        "shell_environment": "local development shell",
+        "target_tool": "python3"
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "resolveShellToolPath",
+                        "inputs": [
+                            "shell_environment",
+                            "target_tool"
+                        ],
+                        "input_type": {
+                            "shell_environment": "shell_runtime",
+                            "target_tool": "tool_name"
+                        },
+                        "outputs": [
+                            "tool_path"
+                        ],
+                        "output_type": {
+                            "tool_path": "filesystem_path"
+                        },
+                        "complexityTime": "O(1)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer",
+                            "system_administrator"
+                        ],
+                        "resource_required": [
+                            "shell"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "tool_path"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic tool path discovery task."
+}
+{
+    "id": "batch_003_task_03",
+    "domain": "coding_agent",
+    "task": "Set the APP_ENV environment variable to development for the current shell session.",
+    "context": {
+        "shell_environment": "current shell session",
+        "environment_assignment": {
+            "APP_ENV": "development"
+        }
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "defineEnvironmentAssignment",
+                        "inputs": [
+                            "environment_assignment"
+                        ],
+                        "input_type": {
+                            "environment_assignment": "dict"
+                        },
+                        "outputs": [
+                            "environment_assignment_spec"
+                        ],
+                        "output_type": {
+                            "environment_assignment_spec": "shell_environment_update"
+                        },
+                        "complexityTime": "O(1)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": []
+                    }
+                ],
+                "milestone": [
+                    "environment_assignment_spec"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t2",
+                        "tool": "applyShellEnvironmentAssignment",
+                        "inputs": [
+                            "shell_environment",
+                            "environment_assignment_spec"
+                        ],
+                        "input_type": {
+                            "shell_environment": "shell_runtime",
+                            "environment_assignment_spec": "shell_environment_update"
+                        },
+                        "outputs": [
+                            "updated_shell_environment"
+                        ],
+                        "output_type": {
+                            "updated_shell_environment": "shell_runtime"
+                        },
+                        "complexityTime": "O(1)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer",
+                            "system_administrator"
+                        ],
+                        "resource_required": [
+                            "shell"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "updated_shell_environment"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic shell environment variable task."
+}
+{
+    "id": "batch_003_task_04",
+    "domain": "coding_agent",
+    "task": "Print the current working directory from the shell.",
+    "context": {
+        "shell_environment": "local development shell"
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "inspectCurrentWorkingDirectory",
+                        "inputs": [
+                            "shell_environment"
+                        ],
+                        "input_type": {
+                            "shell_environment": "shell_runtime"
+                        },
+                        "outputs": [
+                            "working_directory_path"
+                        ],
+                        "output_type": {
+                            "working_directory_path": "filesystem_path"
+                        },
+                        "complexityTime": "O(1)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": [
+                            "shell"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "working_directory_path"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic shell state inspection task."
+}
+{
+    "id": "batch_003_task_05",
+    "domain": "coding_agent",
+    "task": "Create a small shell script that lists files in the current directory.",
+    "context": {
+        "script_path": "shell script output path",
+        "script_goal": "list current directory files"
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "composeShellScriptOutline",
+                        "inputs": [
+                            "script_goal"
+                        ],
+                        "input_type": {
+                            "script_goal": "script_requirement"
+                        },
+                        "outputs": [
+                            "shell_script_document"
+                        ],
+                        "output_type": {
+                            "shell_script_document": "shell_script_text"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(n)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": []
+                    }
+                ],
+                "milestone": [
+                    "shell_script_document"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t2",
+                        "tool": "writeShellScriptFile",
+                        "inputs": [
+                            "script_path",
+                            "shell_script_document"
+                        ],
+                        "input_type": {
+                            "script_path": "filesystem_path",
+                            "shell_script_document": "shell_script_text"
+                        },
+                        "outputs": [
+                            "created_shell_script"
+                        ],
+                        "output_type": {
+                            "created_shell_script": "filesystem_path"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": [
+                            "filesystem"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "created_shell_script"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic shell script creation task."
+}
+{
+    "id": "batch_003_task_06",
+    "domain": "coding_agent",
+    "task": "Run a small shell script and capture its output.",
+    "context": {
+        "script_path": "shell script path",
+        "execution_scope": "local shell execution"
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "validateShellScriptTarget",
+                        "inputs": [
+                            "script_path",
+                            "execution_scope"
+                        ],
+                        "input_type": {
+                            "script_path": "filesystem_path",
+                            "execution_scope": "execution_policy"
+                        },
+                        "outputs": [
+                            "validated_script_target"
+                        ],
+                        "output_type": {
+                            "validated_script_target": "filesystem_path"
+                        },
+                        "complexityTime": "O(1)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer",
+                            "system_administrator"
+                        ],
+                        "resource_required": [
+                            "filesystem"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "validated_script_target"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t2",
+                        "tool": "executeShellScript",
+                        "inputs": [
+                            "validated_script_target"
+                        ],
+                        "input_type": {
+                            "validated_script_target": "filesystem_path"
+                        },
+                        "outputs": [
+                            "script_execution_output"
+                        ],
+                        "output_type": {
+                            "script_execution_output": "shell_output"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(n)",
+                        "skill_required": [
+                            "programmer",
+                            "system_administrator"
+                        ],
+                        "resource_required": [
+                            "shell"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "script_execution_output"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic shell execution task."
+}
+{
+    "id": "batch_003_task_07",
+    "domain": "coding_agent",
+    "task": "Search the shell PATH for the node executable.",
+    "context": {
+        "shell_environment": "local development shell",
+        "target_tool": "node"
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "inspectPathEntries",
+                        "inputs": [
+                            "shell_environment",
+                            "target_tool"
+                        ],
+                        "input_type": {
+                            "shell_environment": "shell_runtime",
+                            "target_tool": "tool_name"
+                        },
+                        "outputs": [
+                            "path_search_result"
+                        ],
+                        "output_type": {
+                            "path_search_result": "tool_path_lookup"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(n)",
+                        "skill_required": [
+                            "programmer",
+                            "system_administrator"
+                        ],
+                        "resource_required": [
+                            "shell"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "path_search_result"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic PATH search task."
+}
+{
+    "id": "batch_003_task_08",
+    "domain": "coding_agent",
+    "task": "Export an OPENAI_API_KEY value before starting a local script.",
+    "context": {
+        "shell_environment": "current shell session",
+        "environment_assignment": {
+            "OPENAI_API_KEY": "secret value"
+        },
+        "followup_target": "local script execution"
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "defineEnvironmentAssignment",
+                        "inputs": [
+                            "environment_assignment"
+                        ],
+                        "input_type": {
+                            "environment_assignment": "dict"
+                        },
+                        "outputs": [
+                            "environment_assignment_spec"
+                        ],
+                        "output_type": {
+                            "environment_assignment_spec": "shell_environment_update"
+                        },
+                        "complexityTime": "O(1)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": []
+                    }
+                ],
+                "milestone": [
+                    "environment_assignment_spec"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t2",
+                        "tool": "applyShellEnvironmentAssignment",
+                        "inputs": [
+                            "shell_environment",
+                            "environment_assignment_spec"
+                        ],
+                        "input_type": {
+                            "shell_environment": "shell_runtime",
+                            "environment_assignment_spec": "shell_environment_update"
+                        },
+                        "outputs": [
+                            "updated_shell_environment"
+                        ],
+                        "output_type": {
+                            "updated_shell_environment": "shell_runtime"
+                        },
+                        "complexityTime": "O(1)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer",
+                            "system_administrator"
+                        ],
+                        "resource_required": [
+                            "shell"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "updated_shell_environment"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t3",
+                        "tool": "prepareScriptExecutionContext",
+                        "inputs": [
+                            "updated_shell_environment",
+                            "followup_target"
+                        ],
+                        "input_type": {
+                            "updated_shell_environment": "shell_runtime",
+                            "followup_target": "execution_target"
+                        },
+                        "outputs": [
+                            "script_execution_context"
+                        ],
+                        "output_type": {
+                            "script_execution_context": "execution_context"
+                        },
+                        "complexityTime": "O(1)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": [
+                            "shell"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "script_execution_context"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic environment export before script execution task."
+}
+{
+    "id": "batch_003_task_09",
+    "domain": "coding_agent",
+    "task": "Create a shell script that uses file tools to read a text file and print the first line.",
+    "context": {
+        "script_path": "shell script output path",
+        "target_file_path": "input text file path"
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "defineFileToolScriptFlow",
+                        "inputs": [
+                            "target_file_path"
+                        ],
+                        "input_type": {
+                            "target_file_path": "filesystem_path"
+                        },
+                        "outputs": [
+                            "file_tool_script_flow"
+                        ],
+                        "output_type": {
+                            "file_tool_script_flow": "shell_script_plan"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(n)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": []
+                    }
+                ],
+                "milestone": [
+                    "file_tool_script_flow"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t2",
+                        "tool": "writeShellScriptFile",
+                        "inputs": [
+                            "script_path",
+                            "file_tool_script_flow"
+                        ],
+                        "input_type": {
+                            "script_path": "filesystem_path",
+                            "file_tool_script_flow": "shell_script_plan"
+                        },
+                        "outputs": [
+                            "created_shell_script"
+                        ],
+                        "output_type": {
+                            "created_shell_script": "filesystem_path"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": [
+                            "filesystem"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "created_shell_script"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Shell script with file tools task."
+}
+{
+    "id": "batch_003_task_10",
+    "domain": "coding_agent",
+    "task": "Run a shell command that prints the current value of APP_ENV.",
+    "context": null,
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "askForContextAndConstraints",
+                        "inputs": [
+                            "shell_environment",
+                            "target_variable"
+                        ],
+                        "input_type": {
+                            "shell_environment": "shell_runtime",
+                            "target_variable": "environment_variable_name"
+                        },
+                        "outputs": [
+                            "context",
+                            "constraints"
+                        ],
+                        "output_type": {
+                            "context": "dict",
+                            "constraints": "dict"
+                        },
+                        "complexityTime": "O(1)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "context_expert"
+                        ],
+                        "resource_required": []
+                    }
+                ],
+                "milestone": [
+                    "context",
+                    "constraints"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t2",
+                        "tool": "askTask2Plan",
+                        "inputs": [
+                            "task",
+                            "context",
+                            "constraints"
+                        ],
+                        "input_type": {
+                            "task": "str",
+                            "context": "dict",
+                            "constraints": "dict"
+                        },
+                        "outputs": [
+                            "abstract_dstt"
+                        ],
+                        "output_type": {},
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "user"
+                        ],
+                        "resource_required": []
+                    }
+                ],
+                "milestone": []
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Missing-context example: shell environment and target variable are required."
+}

@@ -7,143 +7,136 @@ from task2plan.api.models import (
     TaskResponse,
 )
 from task2plan.config import settings
+from task2plan.planning.providers import build_backend
 
 
 class PlannerService:
+    def __init__(self) -> None:
+        self.backend = build_backend()
+
     def build_plan(self, request: TaskRequest) -> TaskResponse:
         task = request.task.strip()
-        if len(task) < 8:
+        if self._requires_context_and_constraints(task, request.context, request.constraints or {}):
             return TaskResponse(
-                abstract_dstt=AbstractDSTT(segments=[]),
+                abstract_dstt=self._clarification_dstt(),
                 meta=Meta(
                     status="ambiguous",
-                    model=settings.model_name,
+                    model=self.backend.model_name,
                     version=settings.prompt_version,
-                    detail="Task description is too short to derive a reliable abstract DSTT.",
+                    detail=(
+                        "Ask for missing context and constraints with "
+                        "getOrAskContextAndConstraints, then call task2Plan again."
+                    ),
                 ),
             )
 
-        segments = self._segments_for(task, request.context, request.constraints or {})
+        try:
+            abstract_dstt = self.backend.generate_abstract_dstt(request)
+        except Exception as exc:
+            return TaskResponse(
+                abstract_dstt=AbstractDSTT(segments=[]),
+                meta=Meta(
+                    status="error",
+                    model=self.backend.model_name,
+                    version=settings.prompt_version,
+                    detail=f"Planner backend failure: {exc}",
+                ),
+            )
+
         detail = None
         status = "ok"
-        if self._looks_underspecified(task, request.context, request.constraints or {}):
+        if self._is_ambiguity_dstt(abstract_dstt):
+            status = "ambiguous"
+            detail = (
+                "Ask for missing context and constraints with "
+                "getOrAskContextAndConstraints, then call task2Plan again."
+            )
+        elif self._looks_low_confidence(task, request.context, request.constraints or {}):
             status = "low_confidence"
             detail = "The task can be abstracted, but key operational details were not provided."
 
         return TaskResponse(
-            abstract_dstt=AbstractDSTT(segments=segments),
+            abstract_dstt=abstract_dstt,
             meta=Meta(
                 status=status,
-                model=settings.model_name,
+                model=self.backend.model_name,
                 version=settings.prompt_version,
                 detail=detail,
             ),
         )
 
-    def _segments_for(
-        self,
-        task: str,
-        context: str | None,
-        constraints: dict[str, object],
-    ) -> list[AbstractSegment]:
-        normalized_task = self._slug(task)
-        base_skills = ["programmer", "software_engineer"]
-        task_resources = self._infer_resources(task, context)
-
-        transition_1 = AbstractTransition(
-            id="t1",
-            tool="derive_task_intent",
-            inputs=["task_description", "context_notes"],
-            input_type={
-                "task_description": "natural_language_task",
-                "context_notes": "optional_natural_language_context",
-            },
-            outputs=["task_intent", "expected_outcome"],
-            output_type={
-                "task_intent": "abstract_goal_statement",
-                "expected_outcome": "abstract_artifact_description",
-            },
-            complexityTime="O(n)",
-            complexitySpace="O(n)",
-            skill_required=base_skills,
-            resource_required=[],
-        )
-
-        transition_2 = AbstractTransition(
-            id="t2",
-            tool="extract_task_constraints",
-            inputs=["task_intent", "expected_outcome", "constraint_spec"],
-            input_type={
-                "task_intent": "abstract_goal_statement",
-                "expected_outcome": "abstract_artifact_description",
-                "constraint_spec": "constraint_map",
-            },
-            outputs=["constraint_profile", "ambiguity_notes"],
-            output_type={
-                "constraint_profile": "abstract_constraint_set",
-                "ambiguity_notes": "list<string>",
-            },
-            complexityTime="O(n)",
-            complexitySpace="O(n)",
-            skill_required=base_skills,
-            resource_required=[],
-        )
-
-        transition_3 = AbstractTransition(
-            id="t3",
-            tool=f"compose_{normalized_task}_dstt",
-            inputs=["task_intent", "expected_outcome", "constraint_profile", "ambiguity_notes"],
-            input_type={
-                "task_intent": "abstract_goal_statement",
-                "expected_outcome": "abstract_artifact_description",
-                "constraint_profile": "abstract_constraint_set",
-                "ambiguity_notes": "list<string>",
-            },
-            outputs=["abstract_task_plan"],
-            output_type={"abstract_task_plan": "abstract_dstt_segment_sequence"},
-            complexityTime="O(n)",
-            complexitySpace="O(n)",
-            skill_required=base_skills + ["system_administrator"],
-            resource_required=task_resources,
-        )
-
-        return [
-            AbstractSegment(
-                transitions=[transition_1, transition_2],
-                milestone=[
-                    "task_intent",
-                    "expected_outcome",
-                    "constraint_profile",
-                    "ambiguity_notes",
-                ],
-            ),
-            AbstractSegment(
-                transitions=[transition_3],
-                milestone=["abstract_task_plan"],
-            ),
-        ]
-
-    def _looks_underspecified(
+    def _requires_context_and_constraints(
         self,
         task: str,
         context: str | None,
         constraints: dict[str, object],
     ) -> bool:
-        return len(task.split()) < 5 or (context is None and not constraints)
+        return len(task.split()) < 5 and context is None and not constraints
 
-    def _infer_resources(self, task: str, context: str | None) -> list[str]:
-        text = f"{task} {context or ''}".lower()
-        resources: list[str] = []
-        if "directory" in text or "file" in text or "pdf" in text or "image" in text:
-            resources.append("filesystem")
-        if "customer" in text or "report" in text or "wiki" in text:
-            resources.append("business_context")
-        return resources
+    def _looks_low_confidence(
+        self,
+        task: str,
+        context: str | None,
+        constraints: dict[str, object],
+    ) -> bool:
+        return len(task.split()) < 8 and context is None and not constraints
 
-    def _slug(self, task: str) -> str:
-        tokens = ["".join(ch for ch in part.lower() if ch.isalnum()) for part in task.split()]
-        filtered = [token for token in tokens if token]
-        return "_".join(filtered[:4]) or "task"
+    def _clarification_dstt(self) -> AbstractDSTT:
+        return AbstractDSTT(
+            segments=[
+                AbstractSegment(
+                    transitions=[
+                        AbstractTransition(
+                            id="t1",
+                            tool="getOrAskContextAndConstraints",
+                            inputs=["task"],
+                            outputs=["context", "constraints"],
+                            output_type={
+                                "context": "task_execution_context",
+                                "constraints": "task_execution_constraints",
+                            },
+                            complexityTime="O(1)",
+                            complexitySpace="O(1)",
+                            skill_required=["programmer", "software_engineer"],
+                            resource_required=[],
+                        )
+                    ],
+                    milestone=["context", "constraints"],
+                ),
+                AbstractSegment(
+                    transitions=[
+                        AbstractTransition(
+                            id="t2",
+                            tool="task2Plan",
+                            inputs=["task", "context", "constraints"],
+                            outputs=["refined_abstract_dstt"],
+                            output_type={"refined_abstract_dstt": "abstract_dstt"},
+                            complexityTime="O(n)",
+                            complexitySpace="O(n)",
+                            skill_required=[
+                                "programmer",
+                                "software_engineer",
+                                "system_administrator",
+                            ],
+                            resource_required=[],
+                        )
+                    ],
+                    milestone=["refined_abstract_dstt"],
+                ),
+            ]
+        )
+
+    def _is_ambiguity_dstt(self, abstract_dstt: AbstractDSTT) -> bool:
+        if len(abstract_dstt.segments) < 2:
+            return False
+        first = abstract_dstt.segments[0].transitions
+        second = abstract_dstt.segments[1].transitions
+        if not first or not second:
+            return False
+        return (
+            first[0].tool == "getOrAskContextAndConstraints"
+            and second[0].tool == "task2Plan"
+        )
 
 
 planner_service = PlannerService()

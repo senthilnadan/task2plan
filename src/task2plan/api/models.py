@@ -25,7 +25,6 @@ class AbstractTransition(BaseModel):
     id: str
     tool: str
     inputs: list[str]
-    input_type: dict[str, str]
     outputs: list[str]
     output_type: dict[str, str]
     complexityTime: str

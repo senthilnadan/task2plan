@@ -3,6 +3,9 @@
 ## Project Structure & Module Organization
 This repository is currently specification-first: [Readme.md](/Users/senthilnadanjothi/works/fship/task2plan/Readme.md) defines the `task2plan` microservice contract, behavior, and API requirements. Keep that file aligned with any implementation changes.
 
+Read [to_do.md](/Users/senthilnadanjothi/works/fship/task2plan/to_do.md) during context initialization before making architectural changes. It tracks known high-risk deviations between the current implementation and the intended design.
+Read [prompt_chain_spec.md](/Users/senthilnadanjothi/works/fship/task2plan/prompt_chain_spec.md) before changing DSPy prompt flow, formatter wiring, or ambiguity handling.
+
 When adding code, use a small service-oriented layout:
 - `src/task2plan/` for application code
 - `src/task2plan/api/` for FastAPI routes and request/response models
@@ -17,12 +20,11 @@ Follow test-first development for all new behavior. Write the test before the im
 Prefer small, incremental changes: define the API shape or planner behavior, add or update the failing test, implement the minimum code to satisfy it, then refactor without weakening coverage.
 
 ## Build, Test, and Development Commands
-No runnable app is checked in yet. For new work, standardize around these commands:
-- `uvicorn src.task2plan.api.app:app --reload` runs the local FastAPI server
-- `pytest` runs the full test suite
-- `pytest tests/test_api.py -k health` runs a focused test selection
-- `ruff check .` runs linting
-- `ruff format .` applies formatting
+- `make install` installs the project and dev dependencies into `.venv`
+- `make run` runs the local FastAPI server
+- `make test` runs the lean test suite
+- `make lint` runs linting
+- `make format` applies import and lint fixes
 
 If you introduce a different toolchain, document it in [Readme.md](/Users/senthilnadanjothi/works/fship/task2plan/Readme.md) and keep commands scriptable.
 

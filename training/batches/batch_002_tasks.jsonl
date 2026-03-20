@@ -1,0 +1,805 @@
+{
+    "id": "batch_002_task_01",
+    "domain": "coding_agent",
+    "task": "Search a project directory for Python files that import FastAPI.",
+    "context": {
+        "file_root": "project directory",
+        "target_pattern": "FastAPI import statements"
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "discoverFilesByPattern",
+                        "inputs": [
+                            "file_root",
+                            "target_pattern"
+                        ],
+                        "input_type": {
+                            "file_root": "filesystem_path",
+                            "target_pattern": "source_pattern"
+                        },
+                        "outputs": [
+                            "matching_python_files"
+                        ],
+                        "output_type": {
+                            "matching_python_files": "list<filesystem_path>"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(n)",
+                        "skill_required": [
+                            "programmer",
+                            "software_engineer"
+                        ],
+                        "resource_required": [
+                            "filesystem"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "matching_python_files"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic directory search task with concrete file-root context."
+}
+{
+    "id": "batch_002_task_02",
+    "domain": "coding_agent",
+    "task": "List all Markdown files under a docs directory.",
+    "context": {
+        "file_root": "docs directory",
+        "target_extension": ".md"
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "enumerateFilesByExtension",
+                        "inputs": [
+                            "file_root",
+                            "target_extension"
+                        ],
+                        "input_type": {
+                            "file_root": "filesystem_path",
+                            "target_extension": "file_extension"
+                        },
+                        "outputs": [
+                            "markdown_file_list"
+                        ],
+                        "output_type": {
+                            "markdown_file_list": "list<filesystem_path>"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(n)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": [
+                            "filesystem"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "markdown_file_list"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic file discovery task."
+}
+{
+    "id": "batch_002_task_03",
+    "domain": "coding_agent",
+    "task": "Read a configuration file and extract the configured port number.",
+    "context": {
+        "file_path": "configuration file path",
+        "target_setting": "port"
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "readStructuredFile",
+                        "inputs": [
+                            "file_path"
+                        ],
+                        "input_type": {
+                            "file_path": "filesystem_path"
+                        },
+                        "outputs": [
+                            "configuration_document"
+                        ],
+                        "output_type": {
+                            "configuration_document": "structured_document"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(n)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": [
+                            "filesystem"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "configuration_document"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t2",
+                        "tool": "extractConfigurationValue",
+                        "inputs": [
+                            "configuration_document",
+                            "target_setting"
+                        ],
+                        "input_type": {
+                            "configuration_document": "structured_document",
+                            "target_setting": "configuration_key"
+                        },
+                        "outputs": [
+                            "configured_port"
+                        ],
+                        "output_type": {
+                            "configured_port": "int"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": []
+                    }
+                ],
+                "milestone": [
+                    "configured_port"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic file read task."
+}
+{
+    "id": "batch_002_task_04",
+    "domain": "coding_agent",
+    "task": "Create a new README file with setup instructions for a small Python service.",
+    "context": {
+        "file_path": "README target path",
+        "document_scope": "service setup instructions"
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "composeDocumentOutline",
+                        "inputs": [
+                            "document_scope"
+                        ],
+                        "input_type": {
+                            "document_scope": "documentation_scope"
+                        },
+                        "outputs": [
+                            "document_outline"
+                        ],
+                        "output_type": {
+                            "document_outline": "document_structure"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(n)",
+                        "skill_required": [
+                            "technical_writer",
+                            "programmer"
+                        ],
+                        "resource_required": []
+                    }
+                ],
+                "milestone": [
+                    "document_outline"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t2",
+                        "tool": "createTextFile",
+                        "inputs": [
+                            "file_path",
+                            "document_outline"
+                        ],
+                        "input_type": {
+                            "file_path": "filesystem_path",
+                            "document_outline": "document_structure"
+                        },
+                        "outputs": [
+                            "created_readme"
+                        ],
+                        "output_type": {
+                            "created_readme": "filesystem_path"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer",
+                            "technical_writer"
+                        ],
+                        "resource_required": [
+                            "filesystem"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "created_readme"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic file creation task."
+}
+{
+    "id": "batch_002_task_05",
+    "domain": "coding_agent",
+    "task": "Write a JSON configuration file for a service that runs on port 8000.",
+    "context": {
+        "file_path": "configuration output path",
+        "configuration_values": {
+            "port": 8000
+        }
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "serializeConfigurationDocument",
+                        "inputs": [
+                            "configuration_values"
+                        ],
+                        "input_type": {
+                            "configuration_values": "dict"
+                        },
+                        "outputs": [
+                            "serialized_configuration"
+                        ],
+                        "output_type": {
+                            "serialized_configuration": "json_text"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(n)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": []
+                    }
+                ],
+                "milestone": [
+                    "serialized_configuration"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t2",
+                        "tool": "writeStructuredFile",
+                        "inputs": [
+                            "file_path",
+                            "serialized_configuration"
+                        ],
+                        "input_type": {
+                            "file_path": "filesystem_path",
+                            "serialized_configuration": "json_text"
+                        },
+                        "outputs": [
+                            "written_configuration_file"
+                        ],
+                        "output_type": {
+                            "written_configuration_file": "filesystem_path"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": [
+                            "filesystem"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "written_configuration_file"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic structured file write task."
+}
+{
+    "id": "batch_002_task_06",
+    "domain": "coding_agent",
+    "task": "Edit a Python file to rename a function from get_data to load_data.",
+    "context": {
+        "file_path": "Python source file path",
+        "rename_map": {
+            "get_data": "load_data"
+        }
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "readSourceFile",
+                        "inputs": [
+                            "file_path"
+                        ],
+                        "input_type": {
+                            "file_path": "filesystem_path"
+                        },
+                        "outputs": [
+                            "source_document"
+                        ],
+                        "output_type": {
+                            "source_document": "source_text"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(n)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": [
+                            "filesystem"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "source_document"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t2",
+                        "tool": "applySourceRename",
+                        "inputs": [
+                            "source_document",
+                            "rename_map"
+                        ],
+                        "input_type": {
+                            "source_document": "source_text",
+                            "rename_map": "dict"
+                        },
+                        "outputs": [
+                            "updated_source_document"
+                        ],
+                        "output_type": {
+                            "updated_source_document": "source_text"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(n)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": []
+                    }
+                ],
+                "milestone": [
+                    "updated_source_document"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t3",
+                        "tool": "writeEditedSourceFile",
+                        "inputs": [
+                            "file_path",
+                            "updated_source_document"
+                        ],
+                        "input_type": {
+                            "file_path": "filesystem_path",
+                            "updated_source_document": "source_text"
+                        },
+                        "outputs": [
+                            "edited_source_file"
+                        ],
+                        "output_type": {
+                            "edited_source_file": "filesystem_path"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": [
+                            "filesystem"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "edited_source_file"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic in-place code edit task."
+}
+{
+    "id": "batch_002_task_07",
+    "domain": "coding_agent",
+    "task": "Update an environment file to change the API base URL value.",
+    "context": null,
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "askForContextAndConstraints",
+                        "inputs": [
+                            "file_path",
+                            "target_variable"
+                        ],
+                        "input_type": {
+                            "file_path": "filesystem_path",
+                            "target_variable": "environment_variable_name"
+                        },
+                        "outputs": [
+                            "context",
+                            "constraints"
+                        ],
+                        "output_type": {
+                            "context": "dict",
+                            "constraints": "dict"
+                        },
+                        "complexityTime": "O(1)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "context_expert"
+                        ],
+                        "resource_required": []
+                    }
+                ],
+                "milestone": [
+                    "context",
+                    "constraints"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t2",
+                        "tool": "askTask2Plan",
+                        "inputs": [
+                            "task",
+                            "context",
+                            "constraints"
+                        ],
+                        "input_type": {
+                            "task": "str",
+                            "context": "dict",
+                            "constraints": "dict"
+                        },
+                        "outputs": [
+                            "abstract_dstt"
+                        ],
+                        "output_type": {},
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "user"
+                        ],
+                        "resource_required": []
+                    }
+                ],
+                "milestone": []
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Missing-context example: file path and target variable are required."
+}
+{
+    "id": "batch_002_task_08",
+    "domain": "coding_agent",
+    "task": "Append a new changelog entry to an existing CHANGELOG.md file.",
+    "context": {
+        "file_path": "CHANGELOG.md path",
+        "entry_content": "new changelog entry"
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "readTextFile",
+                        "inputs": [
+                            "file_path"
+                        ],
+                        "input_type": {
+                            "file_path": "filesystem_path"
+                        },
+                        "outputs": [
+                            "existing_changelog"
+                        ],
+                        "output_type": {
+                            "existing_changelog": "text_document"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(n)",
+                        "skill_required": [
+                            "programmer",
+                            "technical_writer"
+                        ],
+                        "resource_required": [
+                            "filesystem"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "existing_changelog"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t2",
+                        "tool": "appendDocumentEntry",
+                        "inputs": [
+                            "existing_changelog",
+                            "entry_content"
+                        ],
+                        "input_type": {
+                            "existing_changelog": "text_document",
+                            "entry_content": "text_fragment"
+                        },
+                        "outputs": [
+                            "updated_changelog"
+                        ],
+                        "output_type": {
+                            "updated_changelog": "text_document"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(n)",
+                        "skill_required": [
+                            "technical_writer"
+                        ],
+                        "resource_required": []
+                    }
+                ],
+                "milestone": [
+                    "updated_changelog"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t3",
+                        "tool": "writeTextFile",
+                        "inputs": [
+                            "file_path",
+                            "updated_changelog"
+                        ],
+                        "input_type": {
+                            "file_path": "filesystem_path",
+                            "updated_changelog": "text_document"
+                        },
+                        "outputs": [
+                            "appended_changelog_file"
+                        ],
+                        "output_type": {
+                            "appended_changelog_file": "filesystem_path"
+                        },
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer"
+                        ],
+                        "resource_required": [
+                            "filesystem"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "appended_changelog_file"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic append-to-file task."
+}
+{
+    "id": "batch_002_task_09",
+    "domain": "coding_agent",
+    "task": "Delete a temporary log file from a workspace directory.",
+    "context": {
+        "file_path": "temporary log file path",
+        "deletion_scope": "workspace cleanup"
+    },
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "validateDeletionTarget",
+                        "inputs": [
+                            "file_path",
+                            "deletion_scope"
+                        ],
+                        "input_type": {
+                            "file_path": "filesystem_path",
+                            "deletion_scope": "deletion_policy"
+                        },
+                        "outputs": [
+                            "validated_log_file"
+                        ],
+                        "output_type": {
+                            "validated_log_file": "filesystem_path"
+                        },
+                        "complexityTime": "O(1)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "programmer",
+                            "system_administrator"
+                        ],
+                        "resource_required": [
+                            "filesystem"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "validated_log_file"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t2",
+                        "tool": "removeFileArtifact",
+                        "inputs": [
+                            "validated_log_file"
+                        ],
+                        "input_type": {
+                            "validated_log_file": "filesystem_path"
+                        },
+                        "outputs": [
+                            "file_removal_status"
+                        ],
+                        "output_type": {
+                            "file_removal_status": "deletion_result"
+                        },
+                        "complexityTime": "O(1)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "system_administrator"
+                        ],
+                        "resource_required": [
+                            "filesystem"
+                        ]
+                    }
+                ],
+                "milestone": [
+                    "file_removal_status"
+                ]
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Basic file deletion task."
+}
+{
+    "id": "batch_002_task_10",
+    "domain": "coding_agent",
+    "task": "Remove an empty directory that was created during a failed build.",
+    "context": null,
+    "constraints": {},
+    "expected_abstract_dstt": {
+        "segments": [
+            {
+                "transitions": [
+                    {
+                        "id": "t1",
+                        "tool": "askForContextAndConstraints",
+                        "inputs": [
+                            "directory_path",
+                            "cleanup_scope"
+                        ],
+                        "input_type": {
+                            "directory_path": "filesystem_path",
+                            "cleanup_scope": "deletion_policy"
+                        },
+                        "outputs": [
+                            "context",
+                            "constraints"
+                        ],
+                        "output_type": {
+                            "context": "dict",
+                            "constraints": "dict"
+                        },
+                        "complexityTime": "O(1)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "context_expert"
+                        ],
+                        "resource_required": []
+                    }
+                ],
+                "milestone": [
+                    "context",
+                    "constraints"
+                ]
+            },
+            {
+                "transitions": [
+                    {
+                        "id": "t2",
+                        "tool": "askTask2Plan",
+                        "inputs": [
+                            "task",
+                            "context",
+                            "constraints"
+                        ],
+                        "input_type": {
+                            "task": "str",
+                            "context": "dict",
+                            "constraints": "dict"
+                        },
+                        "outputs": [
+                            "abstract_dstt"
+                        ],
+                        "output_type": {},
+                        "complexityTime": "O(n)",
+                        "complexitySpace": "O(1)",
+                        "skill_required": [
+                            "user"
+                        ],
+                        "resource_required": []
+                    }
+                ],
+                "milestone": []
+            }
+        ]
+    },
+    "review_status": "reviewed",
+    "reviewed_by": null,
+    "notes": "Missing-context example: directory path and cleanup scope are required."
+}
