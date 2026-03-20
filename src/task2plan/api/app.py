@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -6,7 +7,6 @@ from task2plan import __version__
 from task2plan.api.models import ErrorResponse, TaskRequest, TaskResponse
 from task2plan.config import settings
 from task2plan.planning.service import planner_service
-
 
 app = FastAPI(title="task2plan", version=__version__)
 
@@ -19,7 +19,7 @@ async def internal_error_handler(_: Request, exc: Exception) -> JSONResponse:
 
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
-    return JSONResponse(status_code=422, content={"detail": exc.errors()})
+    return JSONResponse(status_code=422, content={"detail": jsonable_encoder(exc.errors())})
 
 
 @app.get("/health")

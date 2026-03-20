@@ -110,7 +110,12 @@ class PlannerService:
         return [
             AbstractSegment(
                 transitions=[transition_1, transition_2],
-                milestone=["task_intent", "expected_outcome", "constraint_profile", "ambiguity_notes"],
+                milestone=[
+                    "task_intent",
+                    "expected_outcome",
+                    "constraint_profile",
+                    "ambiguity_notes",
+                ],
             ),
             AbstractSegment(
                 transitions=[transition_3],

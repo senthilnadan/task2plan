@@ -2,7 +2,6 @@ from fastapi.testclient import TestClient
 
 from task2plan.api.app import app
 
-
 client = TestClient(app)
 
 
