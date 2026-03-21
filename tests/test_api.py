@@ -97,6 +97,37 @@ def test_milestones_only_reference_outputs_defined_in_same_segment() -> None:
         assert set(segment["milestone"]).issubset(outputs)
 
 
+def test_task2plan_stub_backend_derives_task_specific_preplanning_transitions() -> None:
+    first_response = client.post(
+        "/task2plan",
+        json={"task": "Create a hello world python program in a file."},
+    )
+    second_response = client.post(
+        "/task2plan",
+        json={"task": "Design a weekly engineering status report format."},
+    )
+
+    assert first_response.status_code == 200
+    assert second_response.status_code == 200
+
+    first_payload = first_response.json()
+    second_payload = second_response.json()
+
+    first_transitions = first_payload["abstract_dstt"]["segments"][0]["transitions"]
+    second_transitions = second_payload["abstract_dstt"]["segments"][0]["transitions"]
+
+    first_tools = [transition["tool"] for transition in first_transitions]
+    second_tools = [transition["tool"] for transition in second_transitions]
+
+    assert first_tools != second_tools
+    assert first_tools[0].startswith("derive_")
+    assert first_tools[1].startswith("extract_")
+
+    first_outputs = set(first_transitions[0]["outputs"] + first_transitions[1]["outputs"])
+    first_milestones = set(first_payload["abstract_dstt"]["segments"][0]["milestone"])
+    assert first_milestones.issubset(first_outputs)
+
+
 def test_task2plan_returns_error_meta_when_backend_fails(monkeypatch) -> None:
     class BrokenBackend:
         model_name = "broken-backend"

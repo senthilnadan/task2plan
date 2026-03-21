@@ -29,8 +29,13 @@ class StubPlannerBackend(PlannerBackend):
     def generate_abstract_dstt(self, request: TaskRequest) -> AbstractDSTT:
         task = request.task.strip()
         normalized_task = _slug(task)
+        task_focus = _focus_slug(task)
         base_skills = ["programmer", "software_engineer"]
         task_resources = _infer_resources(task, request.context)
+        task_intent_output = f"{task_focus}_intent"
+        expected_outcome_output = f"{task_focus}_expected_outcome"
+        constraint_profile_output = f"{task_focus}_constraint_profile"
+        ambiguity_notes_output = f"{task_focus}_ambiguity_notes"
 
         return AbstractDSTT(
             segments=[
@@ -38,12 +43,12 @@ class StubPlannerBackend(PlannerBackend):
                     transitions=[
                         AbstractTransition(
                             id="t1",
-                            tool="derive_task_intent",
+                            tool=f"derive_{task_focus}_intent",
                             inputs=["task_description", "context_notes"],
-                            outputs=["task_intent", "expected_outcome"],
+                            outputs=[task_intent_output, expected_outcome_output],
                             output_type={
-                                "task_intent": "abstract_goal_statement",
-                                "expected_outcome": "abstract_artifact_description",
+                                task_intent_output: "abstract_goal_statement",
+                                expected_outcome_output: "abstract_artifact_description",
                             },
                             complexityTime="O(n)",
                             complexitySpace="O(n)",
@@ -52,12 +57,16 @@ class StubPlannerBackend(PlannerBackend):
                         ),
                         AbstractTransition(
                             id="t2",
-                            tool="extract_task_constraints",
-                            inputs=["task_intent", "expected_outcome", "constraint_spec"],
-                            outputs=["constraint_profile", "ambiguity_notes"],
+                            tool=f"extract_{task_focus}_constraints",
+                            inputs=[
+                                task_intent_output,
+                                expected_outcome_output,
+                                "constraint_spec",
+                            ],
+                            outputs=[constraint_profile_output, ambiguity_notes_output],
                             output_type={
-                                "constraint_profile": "abstract_constraint_set",
-                                "ambiguity_notes": "list<string>",
+                                constraint_profile_output: "abstract_constraint_set",
+                                ambiguity_notes_output: "list<string>",
                             },
                             complexityTime="O(n)",
                             complexitySpace="O(n)",
@@ -66,10 +75,10 @@ class StubPlannerBackend(PlannerBackend):
                         ),
                     ],
                     milestone=[
-                        "task_intent",
-                        "expected_outcome",
-                        "constraint_profile",
-                        "ambiguity_notes",
+                        task_intent_output,
+                        expected_outcome_output,
+                        constraint_profile_output,
+                        ambiguity_notes_output,
                     ],
                 ),
                 AbstractSegment(
@@ -78,10 +87,10 @@ class StubPlannerBackend(PlannerBackend):
                             id="t3",
                             tool=f"compose_{normalized_task}_dstt",
                             inputs=[
-                                "task_intent",
-                                "expected_outcome",
-                                "constraint_profile",
-                                "ambiguity_notes",
+                                task_intent_output,
+                                expected_outcome_output,
+                                constraint_profile_output,
+                                ambiguity_notes_output,
                             ],
                             outputs=["abstract_task_plan"],
                             output_type={
@@ -195,3 +204,23 @@ def _slug(task: str) -> str:
     tokens = ["".join(ch for ch in part.lower() if ch.isalnum()) for part in task.split()]
     filtered = [token for token in tokens if token]
     return "_".join(filtered[:4]) or "task"
+
+
+def _focus_slug(task: str) -> str:
+    stopwords = {
+        "a",
+        "an",
+        "and",
+        "for",
+        "in",
+        "into",
+        "of",
+        "on",
+        "or",
+        "the",
+        "to",
+        "with",
+    }
+    tokens = ["".join(ch for ch in part.lower() if ch.isalnum()) for part in task.split()]
+    filtered = [token for token in tokens if token and token not in stopwords]
+    return "_".join(filtered[:3]) or _slug(task)

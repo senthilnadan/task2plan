@@ -5,3 +5,5 @@ src/*.egg-info/
 __pycache__/
 *.pyc
 tests/output/
+.DS_Store
+training/review_notes/batch_004_005_live_run_*.csv

@@ -17,6 +17,8 @@ Current batches:
 - `batch_001`: general coding-agent repository and API tasks
 - `batch_002`: basic file-handling tasks such as search, read, write, edit, append, and delete
 - `batch_003`: basic shell tasks such as tool lookup, environment variables, shell execution, and small shell scripts
+- `batch_004`: ambiguous or under-constrained tasks that should route through `getOrAskContextAndConstraints`
+- `batch_005`: resource-constrained tasks that must resolve required information from local project context/tools
 
 ## Record Structure
 Each record must be a single JSON object with this shape:
