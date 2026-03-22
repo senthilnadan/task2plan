@@ -8,7 +8,9 @@ from task2plan.api.models import ErrorResponse
 from task2plan.config import settings
 
 from as_task2plan import __version__
-from as_task2plan.models import AsSplitRequest, AsSplitResponse
+from task2plan.api.models import TaskResponse
+
+from as_task2plan.models import AsSplitRequest
 from as_task2plan.splitter import LLMSplitter, StubSplitter
 from as_task2plan.wrapper import AsPlannerWrapper
 
@@ -58,6 +60,6 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.post("/as_task2plan", response_model=AsSplitResponse)
-async def as_task2plan(request: AsSplitRequest) -> AsSplitResponse:
+@app.post("/as_task2plan", response_model=TaskResponse)
+async def as_task2plan(request: AsSplitRequest) -> TaskResponse:
     return _wrapper.run(request)
