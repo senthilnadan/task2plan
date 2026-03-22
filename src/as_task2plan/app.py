@@ -4,42 +4,37 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 import dspy
-from task2plan.api.models import ErrorResponse
+from task2plan.api.models import ErrorResponse, TaskResponse
 from task2plan.config import settings
 
 from as_task2plan import __version__
-from task2plan.api.models import TaskResponse
-
 from as_task2plan.models import AsSplitRequest
-from as_task2plan.splitter import LLMSplitter, StubSplitter
+from as_task2plan.splitter import LLMSplitter
 from as_task2plan.wrapper import AsPlannerWrapper
 
 app = FastAPI(title="as_task2plan", version=__version__)
 
 
-def _build_wrapper() -> AsPlannerWrapper:
-    if settings.backend == "ollama":
-        lm = dspy.LM(
-            f"openai/{settings.ollama_formatting_model}",
-            api_base=f"{settings.ollama_base_url}/v1",
-            api_key="ollama",
-            temperature=settings.model_temperature,
-            max_tokens=500,
-        )
-        return AsPlannerWrapper(LLMSplitter(lm))
+def _build_lm() -> dspy.LM:
     if settings.backend == "openai_compatible":
-        lm = dspy.LM(
+        return dspy.LM(
             f"openai/{settings.openai_formatting_model}",
             api_base=settings.openai_base_url,
             api_key=settings.openai_api_key or "openai-compatible",
             temperature=settings.model_temperature,
             max_tokens=500,
         )
-        return AsPlannerWrapper(LLMSplitter(lm))
-    return AsPlannerWrapper(StubSplitter())
+    # Default: ollama (qwen2.5:7b) — stub is never used
+    return dspy.LM(
+        f"openai/{settings.ollama_formatting_model}",
+        api_base=f"{settings.ollama_base_url}/v1",
+        api_key="ollama",
+        temperature=settings.model_temperature,
+        max_tokens=500,
+    )
 
 
-_wrapper = _build_wrapper()
+_wrapper = AsPlannerWrapper(LLMSplitter(_build_lm()))
 
 
 @app.exception_handler(Exception)
