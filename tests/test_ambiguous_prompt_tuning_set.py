@@ -7,18 +7,17 @@ from task2plan.api.app import app
 
 client = TestClient(app)
 
-BATCH_004_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "training"
-    / "batches"
-    / "batch_004_ambiguous_tasks.jsonl"
-)
-BATCH_005_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "training"
-    / "batches"
-    / "batch_005_resource_resolution_tasks.jsonl"
-)
+def _batch_path(name: str) -> Path:
+    return (
+        Path(__file__).resolve().parents[1]
+        / "training"
+        / "batches"
+        / name
+    )
+
+BATCH_004_PATH = _batch_path("batch_004_ambiguous_tasks.jsonl")
+BATCH_005_PATH = _batch_path("batch_005_resource_resolution_tasks.jsonl")
+BATCH_006_PATH = _batch_path("batch_006_simple_tasks.jsonl")
 
 
 def _load_batch_records(path: Path) -> list[dict]:
@@ -81,6 +80,27 @@ def test_resource_resolution_prompt_tuning_set_returns_non_error_plans() -> None
     _write_batch_records(BATCH_005_PATH, records)
     records = _load_batch_records(BATCH_005_PATH)
     assert len(records) == 10
+
+    for record in records:
+        response = client.post(
+            "/task2plan",
+            json={
+                "task": record["task"],
+                "context": record["context"],
+                "constraints": record["constraints"],
+            },
+        )
+        assert response.status_code == 200, record["id"]
+        payload = response.json()
+        assert payload["meta"]["status"] in {"ok", "low_confidence", "ambiguous"}, record["id"]
+        assert payload["abstract_dstt"]["segments"], record["id"]
+
+
+def test_basic_task_agent_batch_completes_simple_tasks() -> None:
+    records = _load_batch_records(BATCH_006_PATH)
+    _write_batch_records(BATCH_006_PATH, records)
+    records = _load_batch_records(BATCH_006_PATH)
+    assert len(records) == 15
 
     for record in records:
         response = client.post(

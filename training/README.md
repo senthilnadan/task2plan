@@ -19,6 +19,16 @@ Current batches:
 - `batch_003`: basic shell tasks such as tool lookup, environment variables, shell execution, and small shell scripts
 - `batch_004`: ambiguous or under-constrained tasks that should route through `getOrAskContextAndConstraints`
 - `batch_005`: resource-constrained tasks that must resolve required information from local project context/tools
+- `batch_006`: simple file-and-search tasks that rely on basic filesystem/shell inspection
+
+#### Capturing Basic Task Agent Outputs
+To bootstrap `batch_006` with real model outputs, run `training/scripts/capture_basic_task_agent.py` while the Ollama-backed service is running. Override `TASK2PLAN_BASE_URL` if the task2plan server listens on another host/port:
+
+```
+TASK2PLAN_BASE_URL=http://127.0.0.1:8000 python training/scripts/capture_basic_task_agent.py
+```
+
+The script updates `batch_006_simple_tasks.jsonl.expected_abstract_dstt` with the agent’s latest responses, so subsequent tests can assert regressions without rerunning the model manually.
 
 ## Record Structure
 Each record must be a single JSON object with this shape:
