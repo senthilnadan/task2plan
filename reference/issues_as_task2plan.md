@@ -19,6 +19,9 @@ Updated as issues are resolved.
 | ID | Priority | Area | Issue |
 |----|----------|------|-------|
 | C1 | HIGH | splitter / training | Splitting granularity ambiguous at boundary — Rules 5 and 6 conflict on cases like "find and delete" or "create a script that reads and prints". Signal words alone insufficient. Needs labelled boundary examples. |
+| ISS-AT-002 | HIGH | splitter | create-then-append-twice collapses — colon-list + `then` produces 2 actions instead of 3; `create` merged with first append, second append split correctly. task2plan receives conflated action and cannot produce the right sequence. |
+| ISS-AT-003 | HIGH | splitter | "and write its stdout to" not recognised as a split signal — data-flow "and" treated same as sequential "and". Both LLM (qwen2.5:3b) and rule-based splitter return 1 action. Shell-then-write tasks collapse to a single transition. Related to C1 (boundary ambiguity). |
+| ISS-AT-004 | HIGH | splitter / model | "then" signal ignored by qwen2.5:3b — LLM splitter returns 1 action for make_directory-then-create_file despite explicit "then". Rule-based splitter handles it correctly (2 actions). 3b model is too weak to reliably follow the splitting spec. |
 
 ---
 
@@ -53,6 +56,91 @@ Rules 5 (no over-splitting) and 6 (no under-splitting) conflict on boundary case
 The signal-word heuristic in the prompt is not sufficient to resolve these. The model will make inconsistent decisions without labelled examples at the boundary.
 
 **Resolution**: Author boundary examples in batch_007 labelling guide before training. Define a tie-breaking rule: if the result of both verbs is a single deliverable, treat as one action.
+
+**Status**: Open
+
+---
+
+### ISS-AT-002 — create-then-append-twice collapses to wrong sequence
+
+**Priority**: HIGH
+**Area**: splitter
+**Source**: issues_external.md / test_10_create_and_append_twice
+
+**Task**: `Create /tmp/log.txt, append "line1", then append "line2"`
+
+**Expected split**:
+```
+a1: Create /tmp/log.txt
+a2: Append "line1" to /tmp/log.txt
+a3: Append "line2" to /tmp/log.txt
+```
+
+**Actual split (LLM — qwen2.5:3b)**: 1 action — entire task unsplit.
+**Actual split (StubSplitter fallback)**: 2 actions — `create + append(line1)` merged as a1; `append(line2)` as a2.
+
+**Root cause**: The colon-list path splits only on the `then` signal, not on the comma-separated list before it. The `create` step and the first `append` are merged into a single action. qwen2.5:3b does not split at all.
+
+**Impact**: task2plan receives a conflated action; cannot produce a correct 3-transition sequence. Append runs multiple times producing corrupted output (`line2line2line2`).
+
+**Resolution needed**: Splitter must treat comma-separated items after a colon as independent actions even when followed by a `then`-delimited tail. Alternatively, author labelled examples for this pattern in batch_007.
+
+**Status**: Open
+
+---
+
+### ISS-AT-003 — data-flow "and" not recognised as a split signal
+
+**Priority**: HIGH
+**Area**: splitter
+**Source**: issues_external.md / test_12_shell_stdout_to_file
+**Related**: C1 (boundary ambiguity)
+
+**Task**: `Run the command 'echo hello_from_shell' and write its stdout to /tmp/out.txt`
+
+**Expected split**:
+```
+a1: Run the command 'echo hello_from_shell'
+a2: Write the command stdout to /tmp/out.txt
+```
+
+**Actual split (LLM — qwen2.5:3b)**: 1 action — entire task unsplit.
+**Actual split (StubSplitter fallback)**: 1 action — "and write its stdout to" is not in the signal-word list.
+
+**Root cause**: "and" in this context is a data-flow connector ("run X and pipe its output to Y"), not a sequential step marker ("do X and then do Y"). The splitter has no rule for data-flow "and". Both the LLM and the rule-based path fail identically.
+
+**Impact**: task2plan receives a single merged action; no write transition is planned; the file is never created; `status=failed`.
+
+**Resolution needed**: Define a tie-breaking rule for data-flow "and": if the second verb operates on an output of the first verb (stdout, result, return value), treat as two sequential actions. Requires labelled boundary examples in batch_007.
+
+**Status**: Open
+
+---
+
+### ISS-AT-004 — qwen2.5:3b ignores explicit "then" signal
+
+**Priority**: HIGH
+**Area**: splitter / model
+**Source**: issues_external.md / test_11_make_dir_then_create_file
+
+**Task**: `Create the directory /tmp/newdir then create the file /tmp/newdir/file.txt with content 'hi'`
+
+**Expected split**:
+```
+a1: Create the directory /tmp/newdir
+a2: Create the file /tmp/newdir/file.txt with content 'hi'
+```
+
+**Actual split (LLM — qwen2.5:3b)**: 1 action — "then" ignored.
+**Actual split (StubSplitter fallback)**: 2 actions — correct.
+
+**Root cause**: qwen2.5:3b does not reliably follow the splitting spec when the task contains a long path in the second verb. The rule-based splitter handles "then" correctly; the LLM does not.
+
+**Additional concern (from review)**: Even when the split is correct, the a2 plan must reference `directory_path` from a1's milestone output as an input. If task2plan treats them as independent with no shared state key, the milestone boundary will not gate correctly. This needs verification once the split is fixed.
+
+**Impact**: task2plan receives a single merged action; directory-then-file tasks fail.
+
+**Resolution needed**: Short-term — fall back to StubSplitter when LLM returns a single action for a task containing an explicit "then". Long-term — fine-tune or replace 3b model for splitting.
 
 **Status**: Open
 

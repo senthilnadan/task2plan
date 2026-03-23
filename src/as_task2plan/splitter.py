@@ -8,36 +8,22 @@ from as_task2plan.models import ActionItem
 
 MAX_ACTIONS = 5
 
-SPLITTER_PROMPT = """You are a task decomposition engine.
+SPLITTER_PROMPT = """You are a task decomposition engine. Output JSON only. No explanation.
 
-Split the given user task into a sequence of independent, ordered actions.
+Split the task into ordered atomic actions.
 
-INPUT:
-- user_task: {task}
+TASK: {task}
 
-GOAL:
-Convert the task into a minimal list of atomic actions that must be executed in order.
+SPLITTING RULES:
+- Split on: "then", "and then", "after", "before", "finally", "next"
+- Split when one action produces output that the next action uses (e.g. "run X and write its output to Y" → two actions)
+- Split comma-separated steps (e.g. "create A, create B, create C" → three actions)
+- Do NOT split if the task is a single operation (e.g. "delete file.txt" → one action)
+- Do NOT invent steps not stated in the task
+- Maximum 5 actions
 
-RULES:
-1. Each action must represent ONE operation.
-2. Preserve execution order.
-3. DO NOT merge multiple actions into one.
-4. DO NOT invent actions not implied by the task.
-5. Each action must be executable independently.
-6. Use simple, clear language.
-7. Max 5 actions.
-8. If the task is already atomic -> return one action.
-
-IMPORTANT:
-- Split on words like: "then", "and then", "after", "before", "finally"
-- Also split when multiple verbs imply sequential work
-
-OUTPUT FORMAT (JSON ONLY):
-{{
-  "actions": [
-    {{ "id": "a1", "description": "<single action>" }}
-  ]
-}}"""
+OUTPUT (JSON ONLY, no markdown, no explanation):
+{"actions": [{"id": "a1", "description": "..."}, {"id": "a2", "description": "..."}]}"""
 
 # Matches explicit sequencing signal words used as connectors between clauses
 _SIGNAL_RE = re.compile(
@@ -47,6 +33,10 @@ _SIGNAL_RE = re.compile(
 
 
 class BaseSplitter(ABC):
+    @property
+    def model_name(self) -> str:
+        return "stub"
+
     @abstractmethod
     def split(self, user_task: str) -> list[ActionItem]:
         ...
@@ -82,11 +72,16 @@ class LLMSplitter(BaseSplitter):
     def __init__(self, lm: dspy.LM) -> None:
         self.lm = lm
 
+    @property
+    def model_name(self) -> str:
+        return getattr(self.lm, "model", "unknown").removeprefix("openai/")
+
     def split(self, user_task: str) -> list[ActionItem]:
         prompt = SPLITTER_PROMPT.replace("{task}", user_task)
         with dspy.context(lm=self.lm):
             completion = self.lm(messages=[{"role": "user", "content": prompt}])
-        raw = completion[0] if isinstance(completion, list) and completion else str(completion)
+        first = completion[0] if isinstance(completion, list) and completion else completion
+        raw = first.get("text", str(first)) if isinstance(first, dict) else str(first)
         return self._parse(raw, fallback=user_task)
 
     def _parse(self, raw: str, fallback: str) -> list[ActionItem]:

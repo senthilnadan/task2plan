@@ -5,36 +5,49 @@ from fastapi.responses import JSONResponse
 
 import dspy
 from task2plan.api.models import ErrorResponse, TaskResponse
-from task2plan.config import settings
 
 from as_task2plan import __version__
+from as_task2plan.config import settings
 from as_task2plan.models import AsSplitRequest
+from as_task2plan.planner import SingleStepPlanner
 from as_task2plan.splitter import LLMSplitter
 from as_task2plan.wrapper import AsPlannerWrapper
 
 app = FastAPI(title="as_task2plan", version=__version__)
 
 
-def _build_lm() -> dspy.LM:
+def _bootstrap() -> AsPlannerWrapper:
+    """Wire the LLM splitter and single-step planner from as_task2plan settings.
+
+    All model choices are driven by AS_TASK2PLAN_* env vars — no hardcoded strings.
+    """
     if settings.backend == "openai_compatible":
-        return dspy.LM(
-            f"openai/{settings.openai_formatting_model}",
-            api_base=settings.openai_base_url,
-            api_key=settings.openai_api_key or "openai-compatible",
-            temperature=settings.model_temperature,
-            max_tokens=500,
-        )
-    # Default: ollama (qwen2.5:7b) — stub is never used
-    return dspy.LM(
-        f"openai/{settings.ollama_formatting_model}",
-        api_base=f"{settings.ollama_base_url}/v1",
-        api_key="ollama",
+        api_base = settings.openai_base_url
+        api_key = settings.openai_api_key or "openai-compatible"
+    else:
+        api_base = f"{settings.ollama_base_url}/v1"
+        api_key = "ollama"
+
+    splitter_lm = dspy.LM(
+        f"openai/{settings.splitter_model}",
+        api_base=api_base,
+        api_key=api_key,
         temperature=settings.model_temperature,
-        max_tokens=500,
+        max_tokens=settings.splitter_max_tokens,
+    )
+    planner_lm = dspy.LM(
+        f"openai/{settings.planner_model}",
+        api_base=api_base,
+        api_key=api_key,
+        temperature=settings.model_temperature,
+        max_tokens=settings.planner_max_tokens,
+        cache=False,
     )
 
+    return AsPlannerWrapper(LLMSplitter(splitter_lm), planner=SingleStepPlanner(planner_lm))
 
-_wrapper = AsPlannerWrapper(LLMSplitter(_build_lm()))
+
+_wrapper = _bootstrap()
 
 
 @app.exception_handler(Exception)

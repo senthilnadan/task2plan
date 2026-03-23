@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "task2plan"
-version = "0.1.0"
+version = "1.0.0"
 description = "Stateless FastAPI microservice that converts tasks into abstract plans."
 readme = "Readme.md"
 requires-python = ">=3.11"
